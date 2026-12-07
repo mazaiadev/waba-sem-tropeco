@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp oficial sem tropeço · Curso da API oficial do WhatsApp</title>
+<meta name="description" content="Da verificação da empresa ao primeiro disparo: implantação, modelos aprovados e fluxos de atendimento na API oficial do WhatsApp. 25 aulas escritas com prints reais.">
+<meta property="og:title" content="WhatsApp oficial sem tropeço">
+<meta property="og:description" content="Da verificação da empresa ao primeiro disparo, sem repetir os erros que travam a conta.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0e0e0e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/Safiro-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* ============ Fontes ============ */
+@font-face{font-family:"Safiro";src:url("assets/fonts/Safiro-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Regola Pro";src:url("assets/fonts/Regola-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Regola Pro";src:url("assets/fonts/Regola-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+
+/* ============ Tokens ============ */
+:root{
+  --bg:#0e0e0e; --bg-2:#161616; --surface:#242424; --line:#2a2a2a;
+  --ink:#f4f2ef; --muted:#8d8986; --soft:#c9c5c1;
+  --wa:#25D366; --wa-dark:#0b3d22; --wa-deep:#123f27; --wa-mid:#128C4B; --wa-light:#dcf8c6;
+  --red:#ff5a4e;
+  --font-display:"Safiro","Arial Narrow",Arial,sans-serif;
+  --font-sans:"Regola Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --wrap:1200px; --pad:clamp(20px,4vw,32px); --sec:clamp(64px,9vw,96px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--wa);outline-offset:3px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
+section{padding:var(--sec) 0}
+.stack{display:flex;flex-direction:column;gap:40px}
+.eyebrow{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0}
+.h-display{margin:0;font-family:var(--font-display);font-weight:700;text-transform:uppercase;letter-spacing:-.01em;line-height:1.02}
+h2.h-display{font-size:clamp(30px,4.6vw,52px);line-height:1.05}
+.lead{margin:0;font-size:clamp(18px,2vw,20px);line-height:1.5;max-width:760px}
+.muted{color:var(--muted)}
+.head{display:flex;flex-direction:column;gap:12px}
+
+/* ============ Botões ============ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;align-self:flex-start;
+  font-family:var(--font-sans);font-weight:700;font-size:18px;text-decoration:none;padding:18px 28px;border:0;cursor:pointer;
+  background:var(--wa);color:var(--bg);position:relative;overflow:hidden;
+  transition:transform .25s var(--ease),box-shadow .25s var(--ease),background-color .25s}
+.btn::after{content:"→";font-family:var(--font-display);transition:transform .25s var(--ease)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px -10px rgba(37,211,102,.7)}
+.btn:hover::after{transform:translateX(4px)}
+.btn:active{transform:translateY(0)}
+.btn::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease)}
+.btn:hover::before{transform:translateX(120%)}
+.btn--dark{background:var(--bg);color:var(--ink)}
+.btn--dark:hover{box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+.btn--ghost{background:transparent;color:var(--wa);border:1px solid var(--wa);padding:16px 26px}
+.btn--ghost:hover{background:var(--wa);color:var(--bg)}
+.btn--block{align-self:stretch;width:100%}
+.btn--sm{font-size:15px;padding:10px 18px}
+.btn--sm::after{display:none}
+
+/* ============ Header ============ */
+.site-header{position:sticky;top:0;z-index:50;background:rgba(14,14,14,0);border-bottom:1px solid transparent;transition:background-color .3s,border-color .3s,backdrop-filter .3s}
+.site-header.is-scrolled{background:rgba(14,14,14,.85);border-color:var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.site-header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.brand{font-family:var(--font-display);font-weight:700;font-size:18px;text-transform:uppercase;text-decoration:none}
+
+/* ============ Hero ============ */
+.hero{padding-top:clamp(40px,7vw,80px)}
+.hero .wrap{display:grid;grid-template-columns:1.5fr 1fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(44px,7.4vw,92px);line-height:.98}
+.hero-copy{display:flex;flex-direction:column;gap:24px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.hero-meta span{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.bubbles{display:flex;flex-direction:column;gap:16px;border-left:1px solid var(--line);padding-left:40px}
+.bubble{display:flex;flex-direction:column;gap:8px}
+.bubble span{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.bubble p{margin:0;background:var(--surface);padding:16px 20px;font-size:18px;line-height:1.5;align-self:flex-start;border-radius:0 14px 14px 14px}
+.bubble b{font-family:var(--font-display);color:var(--wa)}
+.bubble .tick{display:inline-block;margin-left:8px;color:#53bdeb;font-size:14px}
+
+/* ============ Comparação (verde) ============ */
+.s-green{background:var(--wa);color:var(--bg)}
+.s-green .eyebrow{color:var(--wa-dark)}
+.s-green .lead{color:var(--wa-dark)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.compare-card{padding:32px;display:flex;flex-direction:column;gap:16px}
+.compare-card--bad{background:var(--bg);color:var(--ink)}
+.compare-card--good{background:var(--ink);color:var(--bg)}
+.compare-card h3{margin:0;font-family:var(--font-display);font-size:18px;letter-spacing:.06em;text-transform:uppercase}
+.compare-card--bad h3{color:var(--red)}
+.compare-card--good h3{color:var(--wa-dark)}
+.check{display:flex;gap:12px;margin:0;font-size:19px;line-height:1.45}
+.check::before{font-family:var(--font-display);font-weight:700;flex:0 0 auto}
+.compare-card--bad .check::before{content:"✕";color:var(--red)}
+.compare-card--good .check::before{content:"✓";color:var(--wa-mid)}
+
+/* ============ Dores ============ */
+.pains{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.pain{background:var(--bg);padding:28px;display:flex;flex-direction:column;gap:8px;transition:background-color .3s}
+.pain:hover{background:#151515}
+.pain b{font-size:20px;line-height:1.3}
+.pain span{color:var(--muted);line-height:1.5}
+
+/* ============ Na prática ============ */
+.s-deep{background:var(--wa-dark)}
+.s-deep .eyebrow{color:var(--wa)}
+.s-deep .lead{color:#b9d8c6}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.shot{background:var(--bg);display:flex;flex-direction:column;margin:0;transition:transform .35s var(--ease)}
+.shot:hover{transform:translateY(-6px)}
+.shot-media{all:unset;cursor:zoom-in;height:300px;padding:24px;display:flex;align-items:center;justify-content:center;background:var(--wa-deep);overflow:hidden}
+.shot-media:focus-visible{outline:3px solid var(--wa);outline-offset:-3px}
+.shot-media img{max-height:100%;width:auto;object-fit:contain;transition:transform .5s var(--ease)}
+.shot:hover .shot-media img{transform:scale(1.04)}
+.shot-media .paper{display:block;background:#fff;padding:12px;max-width:100%}
+.shot-pair{display:flex;flex-direction:column;align-items:center;gap:8px}
+.shot-pair img{width:220px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.shot-pair i{font-style:normal;font-family:var(--font-display);color:var(--wa);font-size:22px;line-height:1}
+.shot-phone img{border-radius:18px}
+.shot figcaption{padding:24px 28px;display:flex;flex-direction:column;gap:8px}
+.shot figcaption b{font-size:20px;line-height:1.3}
+.shot figcaption span{color:var(--muted);line-height:1.5}
+.shot-wide{background:var(--bg);display:grid;grid-template-columns:3fr 1fr;gap:24px;align-items:center;padding:28px;margin:0}
+.shot-wide .shot-media{height:auto;padding:0;background:transparent}
+.shot-wide figcaption{padding:0;display:flex;flex-direction:column;gap:8px}
+.shot-wide figcaption b{font-size:20px;line-height:1.3}
+.shot-wide figcaption span{color:var(--muted);line-height:1.5}
+
+/* ============ Para quem é ============ */
+.s-graphite{background:var(--bg-2)}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.who{border-top:2px solid var(--wa);padding-top:20px;display:flex;flex-direction:column;gap:8px}
+.who b{font-size:20px}
+.who span{color:var(--muted);line-height:1.5}
+
+/* ============ Módulos ============ */
+.modules{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.module{display:grid;grid-template-columns:88px 1fr auto;gap:8px 32px;padding:28px 0;border-bottom:1px solid var(--line);align-items:baseline;transition:padding-left .3s var(--ease)}
+.module:hover{padding-left:12px}
+.module .n{font-family:var(--font-display);font-size:44px;line-height:1;transition:color .3s}
+.module:hover .n{color:var(--wa)}
+.module b{font-size:22px;display:block;margin-bottom:6px}
+.module p{margin:0;color:var(--muted);line-height:1.5}
+.module small{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+
+/* ============ Incluso ============ */
+.split{display:grid;grid-template-columns:1fr 1.6fr;gap:48px;align-items:start}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list li{padding:20px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.list b{font-size:20px}
+.list span{color:var(--muted);line-height:1.5}
+
+/* ============ Objeções ============ */
+.s-light{background:var(--wa-light);color:var(--bg)}
+.s-light .eyebrow{color:var(--wa-mid)}
+.objections{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.objection{background:#fff;padding:28px;display:flex;flex-direction:column;gap:10px;border-radius:0 16px 16px 16px;box-shadow:0 1px 0 rgba(11,61,34,.15);transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.objection:hover{transform:translateY(-4px);box-shadow:0 14px 30px -14px rgba(11,61,34,.45)}
+.objection b{font-size:20px;line-height:1.35}
+.objection span{color:#3d3a38;line-height:1.5}
+
+/* ============ Quem ensina ============ */
+.bio{display:flex;flex-direction:column;gap:16px;font-size:18px;line-height:1.6;color:var(--soft)}
+.bio p{margin:0}
+
+/* ============ Oferta ============ */
+.offer{background:var(--ink);color:var(--bg)}
+.offer .wrap{display:grid;grid-template-columns:1.4fr 1fr;gap:48px;align-items:center}
+.offer .eyebrow{color:#5a5652}
+.offer h2{font-size:clamp(34px,5vw,60px);line-height:1}
+.offer p{margin:0;color:#3d3a38;font-size:18px}
+.price-card{background:#fff;border:2px solid var(--wa);padding:32px;display:flex;flex-direction:column;gap:14px;position:relative}
+.price-badge{position:absolute;top:-14px;left:24px;background:var(--wa);color:var(--bg);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px}
+.price-from{font-size:18px;color:#5a5652}
+.price-from s{text-decoration-thickness:2px}
+.price{font-family:var(--font-display);font-size:clamp(48px,6vw,64px);line-height:1}
+.price small{font-size:.45em;vertical-align:.9em;margin-right:4px}
+.price-note{font-size:15px;color:#3d3a38}
+.guarantee{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;color:#3d3a38;border-top:1px solid #e6e3df;padding-top:14px}
+.guarantee svg{flex:0 0 auto;color:var(--wa-mid)}
+
+/* ============ FAQ / accordion ============ */
+.faq{max-width:900px}
+.acc{border-top:1px solid var(--line)}
+.acc-item{border-bottom:1px solid var(--line)}
+.acc-item summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px 0;font-weight:700;font-size:19px;transition:color .2s}
+.acc-item summary::-webkit-details-marker{display:none}
+.acc-item summary:hover{color:var(--wa)}
+.acc-icon{flex:0 0 32px;height:32px;border:1px solid var(--line);position:relative;transition:transform .35s var(--ease),background-color .3s,border-color .3s}
+.acc-icon::before,.acc-icon::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;background:currentColor;transform:translate(-50%,-50%);transition:transform .35s var(--ease)}
+.acc-icon::after{transform:translate(-50%,-50%) rotate(90deg)}
+.acc-item[open] .acc-icon{background:var(--wa);border-color:var(--wa);color:var(--bg)}
+.acc-item[open] .acc-icon::after{transform:translate(-50%,-50%) rotate(0)}
+.acc-body{overflow:hidden}
+.acc-body p{margin:0;padding:0 56px 24px 0;color:var(--muted);line-height:1.6}
+
+/* ============ Rodapé ============ */
+.site-footer{border-top:1px solid var(--line);padding:32px 0}
+.site-footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+.site-footer small{font-size:13px;color:var(--muted)}
+
+/* ============ CTA fixo no celular ============ */
+.mobile-cta{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom));background:rgba(14,14,14,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:none;align-items:center;justify-content:space-between;gap:12px;transform:translateY(110%);transition:transform .4s var(--ease)}
+.mobile-cta.is-visible{transform:none}
+.mobile-cta .mc-price{display:flex;flex-direction:column;line-height:1.1}
+.mobile-cta .mc-price s{font-size:13px;color:var(--muted)}
+.mobile-cta .mc-price b{font-family:var(--font-display);font-size:22px}
+.mobile-cta .btn{padding:14px 20px;font-size:16px;align-self:auto}
+
+/* ============ Lightbox ============ */
+.lightbox{border:0;padding:0;background:transparent;max-width:min(92vw,1100px);max-height:90vh}
+.lightbox::backdrop{background:rgba(0,0,0,.85);backdrop-filter:blur(4px)}
+.lightbox img{max-height:84vh;width:auto;margin:0 auto;background:#fff}
+.lightbox button{position:fixed;top:16px;right:16px;width:44px;height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.lightbox[open]{animation:pop .3s var(--ease)}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+
+/* ============ Animações de entrada ============ */
+.js .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
+.js .reveal.is-in{opacity:1;transform:none}
+.js .bubble{opacity:0;transform:translateX(16px) scale(.98);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.js .bubble.is-in{opacity:1;transform:none}
+.typing{display:inline-flex;gap:4px;background:var(--surface);padding:14px 18px;border-radius:0 14px 14px 14px;align-self:flex-start}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+
+/* ============ Aviso de cookies ============ */
+.consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:80;max-width:560px;margin-left:auto;background:var(--ink);color:var(--bg);padding:20px 22px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;box-shadow:0 20px 50px -20px rgba(0,0,0,.7);transform:translateY(140%);transition:transform .45s var(--ease)}
+.consent.is-visible{transform:none}
+.consent p{margin:0;flex:1 1 260px;font-size:15px;line-height:1.45}
+.consent-actions{display:flex;gap:10px}
+.consent button{font:700 15px var(--font-sans);padding:12px 18px;cursor:pointer;border:1px solid var(--bg)}
+.consent .c-ok{background:var(--wa);border-color:var(--wa);color:var(--bg)}
+.consent .c-no{background:transparent;color:var(--bg)}
+@media (max-width:600px){.consent{left:0;right:0;bottom:0;max-width:none}.consent-actions{flex:1 1 100%}.consent button{flex:1}}
+
+/* ============ Responsivo ============ */
+@media (max-width:1024px){
+  .shots{grid-template-columns:repeat(2,1fr)}
+  .objections,.pains{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:860px){
+  .hero .wrap,.offer .wrap,.split{grid-template-columns:1fr}
+  .bubbles{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:32px}
+  .compare,.cols3{grid-template-columns:1fr}
+  .shot-wide{grid-template-columns:1fr}
+  .mobile-cta{display:flex}
+  body{padding-bottom:84px}
+}
+@media (max-width:600px){
+  body{font-size:16px}
+  .shots,.objections,.pains{grid-template-columns:1fr}
+  .module{grid-template-columns:56px 1fr}
+  .module .n{font-size:32px}
+  .module small{grid-column:2}
+  .btn{align-self:stretch}
+  .site-header .btn{align-self:auto}
+  .acc-body p{padding-right:0}
+  .compare-card,.objection,.price-card{padding:24px}
+  .shot-media{height:260px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .reveal,.js .bubble{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js');document.body.classList.add('js')</script>
+
+<header class="site-header" id="topo">
+  <div class="wrap">
+    <a class="brand" href="#topo">Mazaia</a>
+    <a class="btn btn--ghost btn--sm" href="#oferta">Quero o curso</a>
+  </div>
+</header>
+
+<main>
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <p class="eyebrow reveal">Curso · API oficial do WhatsApp</p>
+      <h1 class="h-display reveal" style="--d:.08s">WhatsApp oficial sem tropeço</h1>
+      <p class="lead muted reveal" style="--d:.16s">Da verificação da empresa ao primeiro disparo: implantação, modelos aprovados e fluxos de atendimento, sem depender de ferramenta e sem repetir os erros que travam a conta.</p>
+      <div class="hero-meta reveal" style="--d:.24s">
+        <a class="btn" href="#oferta">Quero começar agora</a>
+        <span>5 módulos · 25 aulas · PDF de apoio</span>
+      </div>
+    </div>
+    <div class="bubbles" aria-label="Exemplos de modelos de mensagem">
+      <div class="bubble"><span>Utilidade</span><p>Olá, <b>{{1}}</b>! Seu pedido nº <b>{{2}}</b> foi enviado.<i class="tick" aria-hidden="true">✓✓</i></p></div>
+      <div class="bubble"><span>Marketing</span><p>Oi, <b>{{1}}</b>! Seu carrinho fica reservado até <b>{{3}}</b>.<i class="tick" aria-hidden="true">✓✓</i></p></div>
+      <div class="bubble"><span>Serviço</span><p>Escolha uma opção: 1 Comprar · 2 Pedido · 3 Suporte</p></div>
+      <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPARAÇÃO ============ -->
+<section class="s-green">
+  <div class="wrap stack">
+    <div class="head reveal">
+      <p class="eyebrow">Lançamento no WhatsApp</p>
+      <h2 class="h-display">Cansado de ter o WhatsApp bloqueado no seu lançamento?</h2>
+    </div>
+    <p class="lead reveal">E de depender de outra pessoa para fazer o disparo em massa? Com a API oficial, o número é seu, verificado, e quem dispara é você.</p>
+    <div class="compare">
+      <div class="compare-card compare-card--bad reveal">
+        <h3>Disparo terceirizado</h3>
+        <p class="check">Número bloqueado no meio do lançamento</p>
+        <p class="check">Lista e mensagem na mão de outra pessoa</p>
+        <p class="check">Ferramenta fora das regras do WhatsApp</p>
+      </div>
+      <div class="compare-card compare-card--good reveal" style="--d:.12s">
+        <h3>API oficial</h3>
+        <p class="check">Número verificado, ligado ao seu Business Manager</p>
+        <p class="check">Você dispara, com modelos aprovados pela Meta</p>
+        <p class="check">Limite que sobe com a qualidade do envio</p>
+      </div>
+    </div>
+    <a class="btn btn--dark reveal" href="#oferta">Quero disparar do jeito certo</a>
+  </div>
+</section>
+
+<!-- ============ DORES ============ -->
+<section>
+  <div class="wrap stack">
+    <div class="head reveal">
+      <p class="eyebrow">Você já passou por isso?</p>
+      <h2 class="h-display">O WhatsApp oficial trava nos detalhes que ninguém explica</h2>
+    </div>
+    <div class="pains reveal">
+      <div class="pain"><b>A verificação da empresa foi reprovada</b><span>E a Meta não diz exatamente o que estava diferente.</span></div>
+      <div class="pain"><b>O nome de exibição não é aprovado</b><span>E o número fica sem aparecer como a sua empresa.</span></div>
+      <div class="pain"><b>O modelo virou marketing</b><span>Você mandou como utilidade e passou a pagar mais caro por ele.</span></div>
+      <div class="pain"><b>O limite de envio não sobe</b><span>Metade da lista ficou sem receber e você só descobriu depois.</span></div>
+      <div class="pain"><b>A conta veio maior que o esperado</b><span>As regras de cobrança mudaram e ninguém avisou.</span></div>
+      <div class="pain"><b>O número caiu de qualidade</b><span>E os modelos começaram a ser pausados.</span></div>
+    </div>
+    <a class="btn reveal" href="#oferta">Quero resolver isso</a>
+  </div>
+</section>
+
+<!-- ============ NA PRÁTICA ============ -->
+<section class="s-deep">
+  <div class="wrap stack">
+    <div class="head reveal">
+      <p class="eyebrow">Na prática</p>
+      <h2 class="h-display">Cada aula mostra a tela de verdade</h2>
+    </div>
+    <p class="lead reveal">Prints marcados, com dados fictícios, de cada passo dentro da Meta. Alguns exemplos do que você vai ver (toque para ampliar):</p>
+    <div class="shots">
+      <figure class="shot reveal">
+        <button class="shot-media" type="button" data-zoom="assets/img/reprov_card.jpg" aria-label="Ampliar: modelo reprovado">
+          <span class="shot-pair"><img src="assets/img/reprov_card.jpg" alt="Modelo de mensagem reprovado, com o motivo da reprovação" loading="lazy" width="681" height="367"><i aria-hidden="true">↓</i><img src="assets/img/aprov_card.jpg" alt="O mesmo modelo corrigido e aprovado" loading="lazy" width="680" height="255"></span>
+        </button>
+        <figcaption><b>De reprovado a aprovado</b><span>O que mudar no texto para o modelo passar na revisão da Meta.</span></figcaption>
+      </figure>
+      <figure class="shot reveal" style="--d:.08s">
+        <button class="shot-media" type="button" data-zoom="assets/img/custos.jpg" aria-label="Ampliar: tabela de custos">
+          <span class="paper"><img src="assets/img/custos.jpg" alt="Tabela de mensagens gratuitas e pagas por categoria" loading="lazy" width="636" height="268"></span>
+        </button>
+        <figcaption><b>Quanto custa cada mensagem</b><span>Como ler a tabela de preços e prever a conta antes de disparar.</span></figcaption>
+      </figure>
+      <figure class="shot reveal" style="--d:.16s">
+        <button class="shot-media shot-phone" type="button" data-zoom="assets/img/janela.jpg" aria-label="Ampliar: conversa e janela de 24 horas">
+          <img src="assets/img/janela.jpg" alt="Conversa no WhatsApp mostrando a janela de atendimento" loading="lazy" width="880" height="1780">
+        </button>
+        <figcaption><b>Quando dá para responder livre</b><span>A janela de 24 horas e o que acontece depois que ela fecha.</span></figcaption>
+      </figure>
+      <figure class="shot reveal" style="--d:.24s">
+        <button class="shot-media shot-phone" type="button" data-zoom="assets/img/perfil555.jpg" aria-label="Ampliar: perfil com número +1 555">
+          <img src="assets/img/perfil555.jpg" alt="Perfil de empresa usando o número gratuito +1 (555) da Meta" loading="lazy" width="800" height="1449">
+        </button>
+        <figcaption><b>O número gratuito da Meta</b><span>Quando o +1 (555) serve e por que não usar no seu negócio.</span></figcaption>
+      </figure>
+    </div>
+    <figure class="shot-wide reveal">
+      <button class="shot-media" type="button" data-zoom="assets/img/limites.jpg" aria-label="Ampliar: níveis de limite de envio">
+        <span class="paper"><img src="assets/img/limites.jpg" alt="Barra com os níveis de limite de envio: 250, 2.000, 10.000, 100.000 e ilimitado" loading="lazy" width="1400" height="227"></span>
+      </button>
+      <figcaption><b>Por que o limite não sobe</b><span>De 250 para ilimitado: o que a Meta olha antes de liberar o próximo nível.</span></figcaption>
+    </figure>
+    <a class="btn reveal" href="#oferta">Quero começar agora</a>
+  </div>
+</section>
+
+<!-- ============ PARA QUEM É ============ -->
+<section class="s-graphite">
+  <div class="wrap stack">
+    <div class="head reveal">
+      <p class="eyebrow">Para quem é</p>
+      <h2 class="h-display">Feito para quem precisa que funcione</h2>
+    </div>
+    <div class="cols3">
+      <div class="who reveal"><b>Vai migrar para a API</b><span>Pequenos negócios e infoprodutores que querem automatizar o atendimento sem risco de banimento.</span></div>
+      <div class="who reveal" style="--d:.08s"><b>Já migrou e está travado</b><span>Modelos reprovados, qualidade caindo, limite parado ou conta de cobrança sem explicação.</span></div>
+      <div class="who reveal" style="--d:.16s"><b>Implanta para clientes</b><span>Agências e freelancers que configuram o WhatsApp oficial de outras empresas e querem um processo seguro.</span></div>
+    </div>
+    <p class="muted reveal" style="margin:0">Não precisa saber programar. O curso vale para qualquer provedor ou plataforma de atendimento.</p>
+  </div>
+</section>
+
+<!-- ============ MÓDULOS ============ -->
+<section>
+  <div class="wrap stack">
+    <div class="head reveal">
+      <p class="eyebrow">O que você vai aprender</p>
+      <h2 class="h-display">5 módulos, do cadastro à manutenção</h2>
+    </div>
+    <ol class="modules">
+      <li class="module reveal"><span class="n">01</span><div><b>Entendendo a API oficial</b><p>App, Business ou API, janela de 24 horas, categorias de mensagem, quanto custa, limites de envio e o que é proibido.</p></div><small>6 aulas</small></li>
+      <li class="module reveal"><span class="n">02</span><div><b>Implantação passo a passo</b><p>Verificação da empresa, número próprio ou gratuito da Meta, nome de exibição e primeiros testes.</p></div><small>7 aulas</small></li>
+      <li class="module reveal"><span class="n">03</span><div><b>Modelos de mensagem</b><p>As regras que evitam reprovação e 9 modelos prontos de utilidade e marketing para copiar.</p></div><small>4 aulas</small></li>
+      <li class="module reveal"><span class="n">04</span><div><b>Fluxos de atendimento</b><p>Triagem, boas-vindas, pós-venda e recuperação de carrinho, prontos para montar na sua ferramenta.</p></div><small>4 aulas</small></li>
+      <li class="module reveal"><span class="n">05</span><div><b>Manutenção da conta</b><p>Como acompanhar o limite, manter a qualidade alta e o checklist mensal que evita surpresas.</p></div><small>4 aulas</small></li>
+    </ol>
+    <a class="btn reveal" href="#oferta">Quero os 5 módulos</a>
+  </div>
+</section>
+
+<!-- ============ INCLUSO ============ -->
+<section class="s-graphite">
+  <div class="wrap split">
+    <div class="head reveal">
+      <p class="eyebrow">O que está incluso</p>
+      <h2 class="h-display">Tudo para aplicar no mesmo dia</h2>
+    </div>
+    <ul class="list">
+      <li class="reveal"><b>25 aulas escritas com prints reais</b><span>Cada tela marcada e explicada, com dados fictícios. Você lê no seu ritmo e volta quando precisar.</span></li>
+      <li class="reveal"><b>PDF com 9 modelos de mensagem</b><span>Utilidade e marketing, escritos para ter boa chance de aprovação, mais o checklist mensal.</span></li>
+      <li class="reveal"><b>Guia resumido em PDF</b><span>O curso inteiro em poucas páginas, para consulta rápida.</span></li>
+      <li class="reveal"><b>Atualizações quando a Meta mudar as regras</b><span>Preço, limites e categorias mudam. As aulas são revisadas e você recebe a versão nova.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ OBJEÇÕES ============ -->
+<section class="s-light">
+  <div class="wrap stack">
+    <div class="head reveal">
+      <p class="eyebrow">Ainda com dúvida?</p>
+      <h2 class="h-display">O que você pode estar pensando agora</h2>
+    </div>
+    <div class="objections">
+      <div class="objection reveal"><b>“Não sei programar.”</b><span>Não precisa. Tudo é feito pelas telas da Meta e do seu provedor, com print de cada passo.</span></div>
+      <div class="objection reveal" style="--d:.06s"><b>“Já tentei e fui reprovado.”</b><span>O curso mostra os motivos mais comuns de reprovação da empresa, do nome e dos modelos, e como corrigir cada um.</span></div>
+      <div class="objection reveal" style="--d:.12s"><b>“A API oficial vai sair cara.”</b><span>Você aprende a prever o custo antes de disparar. Respostas de atendimento têm 1.000 grátis por mês por número.</span></div>
+      <div class="objection reveal"><b>“Não tenho tempo para curso longo.”</b><span>São aulas escritas e curtas. Você lê uma por vez e aplica no mesmo dia.</span></div>
+      <div class="objection reveal" style="--d:.06s"><b>“A Meta muda tudo toda hora.”</b><span>Por isso as aulas são revisadas quando as regras mudam, e você recebe a versão nova.</span></div>
+      <div class="objection reveal" style="--d:.12s"><b>“E se não for para mim?”</b><span>Você tem 7 dias de garantia pela Hotmart. Se não servir, devolvemos o valor.</span></div>
+    </div>
+    <a class="btn btn--dark reveal" href="#oferta">Tirei minhas dúvidas, quero o curso</a>
+  </div>
+</section>
+
+<!-- ============ QUEM ENSINA ============ -->
+<section>
+  <div class="wrap split">
+    <div class="head reveal">
+      <p class="eyebrow">Quem ensina</p>
+      <h2 class="h-display">Gabriel Mazaia</h2>
+    </div>
+    <div class="bio reveal">
+      <p>Trabalho com automações: API oficial do WhatsApp, chatbots, n8n e integrações com CRMs e ferramentas de atendimento. Já implantei o WhatsApp oficial em diferentes plataformas e passei pelo que ninguém explica direito: verificação da empresa, nome de exibição reprovado, modelo reclassificado como marketing e limite de envio que não sobe.</p>
+      <p>Antes das automações, minha base foi o desenvolvimento front-end, construindo sites e integrações. Essa bagagem técnica me ajuda a entender tanto a tela que o cliente vê quanto o que acontece por trás dela. Aqui eu ensino o que aprendi na prática, para você não repetir os mesmos erros.</p>
+      <a class="btn btn--ghost" href="#oferta">Aprender comigo</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OFERTA ============ -->
+<section class="offer" id="oferta">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">Acesso ao curso completo</p>
+      <h2 class="h-display">WhatsApp oficial sem tropeço</h2>
+      <p>25 aulas, PDF de modelos, guia resumido e atualizações. Pagamento seguro pela Hotmart.</p>
+    </div>
+    <div class="price-card reveal" style="--d:.1s">
+      <span class="price-badge">Oferta de lançamento</span>
+      <span class="price-from">de <s>R$ 197,00</s> por</span>
+      <span class="price"><small>R$</small>97,90</span>
+      <span class="price-note">à vista ou parcelado no cartão pela Hotmart</span>
+      <a class="btn btn--block js-checkout" href="#oferta">Quero o curso</a>
+      <div class="guarantee">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+        <span>Garantia de 7 dias: se não for para você, devolvemos o valor.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ (accordion) ============ -->
+<section>
+  <div class="wrap faq stack">
+    <h2 class="h-display reveal">Perguntas frequentes</h2>
+    <div class="acc reveal">
+      <details class="acc-item" name="faq">
+        <summary>Preciso saber programar?<span class="acc-icon" aria-hidden="true"></span></summary>
+        <div class="acc-body"><p>Não. O curso mostra cada tela da Meta e serve para quem usa provedor ou plataforma pronta.</p></div>
+      </details>
+      <details class="acc-item" name="faq">
+        <summary>Funciona com a ferramenta que eu já uso?<span class="acc-icon" aria-hidden="true"></span></summary>
+        <div class="acc-body"><p>Sim. O conteúdo é sobre a API oficial e as regras da Meta, que valem para qualquer provedor.</p></div>
+      </details>
+      <details class="acc-item" name="faq">
+        <summary>As aulas são em vídeo?<span class="acc-icon" aria-hidden="true"></span></summary>
+        <div class="acc-body"><p>São aulas escritas com prints marcados, para você ler no seu ritmo e copiar os modelos direto.</p></div>
+      </details>
+      <details class="acc-item" name="faq">
+        <summary>E quando a Meta mudar as regras?<span class="acc-icon" aria-hidden="true"></span></summary>
+        <div class="acc-body"><p>As aulas são revisadas e a data da última revisão fica no topo do curso.</p></div>
+      </details>
+      <details class="acc-item" name="faq">
+        <summary>Como funciona a garantia?<span class="acc-icon" aria-hidden="true"></span></summary>
+        <div class="acc-body"><p>Você tem 7 dias pela Hotmart. Se não for para você, pede o reembolso direto pela plataforma e recebe o valor de volta.</p></div>
+      </details>
+      <details class="acc-item" name="faq">
+        <summary>Por quanto tempo tenho acesso?<span class="acc-icon" aria-hidden="true"></span></summary>
+        <div class="acc-body"><p>1 ano de acesso a partir da compra, com todas as atualizações feitas nesse período.</p></div>
+      </details>
+    </div>
+    <a class="btn reveal" href="#oferta">Quero começar agora</a>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="brand">Mazaia</span>
+    <small>Este curso não é afiliado, patrocinado nem endossado pela Meta ou pelo WhatsApp.</small>
+  </div>
+</footer>
+
+<div class="mobile-cta" aria-hidden="true">
+  <span class="mc-price"><s>R$ 197,00</s><b>R$ 97,90</b></span>
+  <a class="btn js-checkout" href="#oferta" tabindex="-1">Quero o curso</a>
+</div>
+
+<div class="consent" role="region" aria-label="Aviso de cookies" hidden>
+  <p>Usamos cookies para medir o resultado dos anúncios. Você aceita?</p>
+  <div class="consent-actions">
+    <button type="button" class="c-no">Recusar</button>
+    <button type="button" class="c-ok">Aceitar</button>
+  </div>
+</div>
+
+<dialog class="lightbox" aria-label="Imagem ampliada">
+  <button type="button" aria-label="Fechar">✕</button>
+  <img alt="">
+</dialog>
+
+<script>
+/* ===== Configuração: cole aqui o link do checkout da Hotmart ===== */
+const CHECKOUT_URL = ''; // ex.: 'https://pay.hotmart.com/XXXXXXXX'
+/* ===== Pixel da Meta ===== */
+const META_PIXEL_ID = '1678128283785443';
+const PRICE = 97.90; // usado nos eventos do pixel
+
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Link do checkout nos botões de compra
+  if (CHECKOUT_URL) document.querySelectorAll('.js-checkout').forEach(a => { a.href = CHECKOUT_URL; a.rel = 'noopener'; });
+
+  // Header com fundo ao rolar
+  const header = document.querySelector('.site-header');
+  const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 10);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // Revelar ao entrar na tela
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Balões do hero aparecem um a um, depois some o "digitando"
+  const bubbles = document.querySelectorAll('.bubble');
+  const typing = document.querySelector('.typing');
+  bubbles.forEach((b, i) => setTimeout(() => b.classList.add('is-in'), reduce ? 0 : 400 + i * 550));
+  if (typing) setTimeout(() => typing.remove(), reduce ? 0 : 400 + bubbles.length * 550 + 300);
+
+  // CTA fixo no celular: aparece depois do hero e some na oferta
+  const bar = document.querySelector('.mobile-cta');
+  const hero = document.getElementById('hero');
+  const offer = document.getElementById('oferta');
+  let pastHero = false, atOffer = false;
+  const sync = () => { const on = pastHero && !atOffer; bar.classList.toggle('is-visible', on); bar.setAttribute('aria-hidden', String(!on)); bar.querySelector('a').tabIndex = on ? 0 : -1; };
+  new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting && e.boundingClientRect.top < 0; sync(); }).observe(hero);
+  new IntersectionObserver(([e]) => { atOffer = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(offer);
+
+
+  // ===== Pixel da Meta (só carrega depois do aceite) =====
+  const CONSENT_KEY = 'mz_consent';
+  const store = {
+    get(){ try { return localStorage.getItem(CONSENT_KEY); } catch(e) { return null; } },
+    set(v){ try { localStorage.setItem(CONSENT_KEY, v); } catch(e) {} }
+  };
+  let pixelOn = false;
+  function loadPixel(){
+    if (pixelOn || !META_PIXEL_ID) return; pixelOn = true;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', META_PIXEL_ID);
+    fbq('track', 'PageView');
+    if (offerSeen) trackViewContent();
+  }
+  const track = (ev, data) => { if (pixelOn && window.fbq) fbq('track', ev, data); };
+  const product = { content_name: 'WhatsApp oficial sem tropeço', content_type: 'product', currency: 'BRL', value: PRICE };
+
+  // ViewContent: quando a oferta aparece na tela (uma vez)
+  let offerSeen = false, vcSent = false;
+  function trackViewContent(){ if (vcSent || !pixelOn) return; vcSent = true; track('ViewContent', product); }
+  new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { offerSeen = true; trackViewContent(); obs.disconnect(); } }, { threshold: 0.3 }).observe(offer);
+
+  // InitiateCheckout: clique nos botões que levam ao checkout
+  document.querySelectorAll('.js-checkout').forEach(a => a.addEventListener('click', () => track('InitiateCheckout', product)));
+
+  // Aviso de cookies
+  const consent = document.querySelector('.consent');
+  const choice = store.get();
+  if (choice === 'yes') loadPixel();
+  else if (choice !== 'no') {
+    consent.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => consent.classList.add('is-visible')));
+  }
+  const closeConsent = v => { store.set(v); consent.classList.remove('is-visible'); setTimeout(() => consent.hidden = true, 500); if (v === 'yes') loadPixel(); };
+  consent.querySelector('.c-ok').addEventListener('click', () => closeConsent('yes'));
+  consent.querySelector('.c-no').addEventListener('click', () => closeConsent('no'));
+
+  // Accordion com animação de altura e um item aberto por vez
+  document.querySelectorAll('.acc-item').forEach(item => {
+    const summary = item.querySelector('summary');
+    const body = item.querySelector('.acc-body');
+    summary.addEventListener('click', ev => {
+      if (reduce) return;
+      ev.preventDefault();
+      const opening = !item.open;
+      if (opening) {
+        document.querySelectorAll('.acc-item[open]').forEach(o => { if (o !== item) close(o); });
+        item.open = true;
+        const h = body.scrollHeight;
+        body.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      } else close(item);
+    });
+  });
+  function close(item) {
+    const body = item.querySelector('.acc-body');
+    const a = body.animate([{ height: body.scrollHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    a.onfinish = () => { item.open = false; };
+  }
+
+  // Ampliar prints
+  const dlg = document.querySelector('.lightbox');
+  const dImg = dlg.querySelector('img');
+  document.querySelectorAll('[data-zoom]').forEach(btn => btn.addEventListener('click', () => {
+    const img = btn.querySelector('img');
+    dImg.src = btn.dataset.zoom; dImg.alt = img ? img.alt : '';
+    dlg.showModal();
+  }));
+  dlg.querySelector('button').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+})();
+</script>
+</body>
+</html>
