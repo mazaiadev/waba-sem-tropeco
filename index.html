@@ -562,7 +562,7 @@ h2.h-display{font-size:clamp(30px,4.6vw,52px);line-height:1.05}
 
 <script>
 /* ===== Configuração: cole aqui o link do checkout da Hotmart ===== */
-const CHECKOUT_URL = ''; // ex.: 'https://pay.hotmart.com/XXXXXXXX'
+const CHECKOUT_URL = 'https://pay.hotmart.com/Y108788087K?off=58z6xyau';
 /* ===== Pixel da Meta ===== */
 const META_PIXEL_ID = '1678128283785443';
 const PRICE = 97.90; // usado nos eventos do pixel
@@ -571,7 +571,12 @@ const PRICE = 97.90; // usado nos eventos do pixel
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Link do checkout nos botões de compra
-  if (CHECKOUT_URL) document.querySelectorAll('.js-checkout').forEach(a => { a.href = CHECKOUT_URL; a.rel = 'noopener'; });
+  // Repassa UTMs e src/sck da página para o checkout (atribuição dos anúncios na Hotmart)
+  if (CHECKOUT_URL) {
+    const url = new URL(CHECKOUT_URL);
+    new URLSearchParams(location.search).forEach((v, k) => { if (/^(utm_|src$|sck$)/.test(k)) url.searchParams.set(k, v); });
+    document.querySelectorAll('.js-checkout').forEach(a => { a.href = url.toString(); a.rel = 'noopener'; });
+  }
 
   // Header com fundo ao rolar
   const header = document.querySelector('.site-header');

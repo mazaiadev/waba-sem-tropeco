@@ -4,8 +4,8 @@ Site estático (HTML, CSS e JS puros, sem build). Pronto para a Vercel.
 
 ## Antes de subir
 
-1. **Link do checkout**: em `index.html`, no fim do arquivo, preencha
-   `const CHECKOUT_URL = 'https://pay.hotmart.com/...';`
+1. **Link do checkout**: `CHECKOUT_URL` no fim do `index.html` (já preenchido com a oferta da Hotmart).
+   Parâmetros `utm_*`, `src` e `sck` da URL da página são repassados para o checkout.
    Ele vai para o botão do card de preço e para a barra fixa do celular.
    Os outros botões rolam até a oferta.
 2. **Tempo de acesso**: 1 ano (já preenchido no FAQ).
