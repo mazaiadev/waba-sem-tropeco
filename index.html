@@ -560,6 +560,10 @@ h2.h-display{font-size:clamp(30px,4.6vw,52px);line-height:1.05}
   <img alt="">
 </dialog>
 
+<!-- Contagem anônima de visitas (Vercel Web Analytics): sem cookies e sem dados pessoais, roda sem depender do aviso de cookies -->
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+
 <script>
 /* ===== Configuração: cole aqui o link do checkout da Hotmart ===== */
 const CHECKOUT_URL = 'https://pay.hotmart.com/Y108788087K?off=58z6xyau';
@@ -620,15 +624,19 @@ const PRICE = 97.90; // usado nos eventos do pixel
     if (offerSeen) trackViewContent();
   }
   const track = (ev, data) => { if (pixelOn && window.fbq) fbq('track', ev, data); };
+  // Funil anônimo (Vercel): no plano grátis não há eventos personalizados,
+  // então cada etapa vira uma "página" virtual no painel de Analytics.
+  const funnelSent = {};
+  const funnel = step => { if (funnelSent[step]) return; funnelSent[step] = true; const path = '/funil/' + step; window.va('pageview', { route: path, path }); };
   const product = { content_name: 'WhatsApp oficial sem tropeço', content_type: 'product', currency: 'BRL', value: PRICE };
 
   // ViewContent: quando a oferta aparece na tela (uma vez)
   let offerSeen = false, vcSent = false;
   function trackViewContent(){ if (vcSent || !pixelOn) return; vcSent = true; track('ViewContent', product); }
-  new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { offerSeen = true; trackViewContent(); obs.disconnect(); } }, { threshold: 0.3 }).observe(offer);
+  new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { offerSeen = true; funnel('viu-oferta'); trackViewContent(); obs.disconnect(); } }, { threshold: 0.3 }).observe(offer);
 
   // InitiateCheckout: clique nos botões que levam ao checkout
-  document.querySelectorAll('.js-checkout').forEach(a => a.addEventListener('click', () => track('InitiateCheckout', product)));
+  document.querySelectorAll('.js-checkout').forEach(a => a.addEventListener('click', () => { funnel('clicou-comprar'); track('InitiateCheckout', product); }));
 
   // Aviso de cookies
   const consent = document.querySelector('.consent');

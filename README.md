@@ -20,6 +20,23 @@ Site estático (HTML, CSS e JS puros, sem build). Pronto para a Vercel.
 - A **compra** (`Purchase`) é registrada pela Hotmart: configure o mesmo ID nas configurações de pixel do produto na Hotmart.
 - Para testar: Gerenciador de Eventos → Testar eventos → abra o site, aceite os cookies e clique em "Quero o curso".
 
+## Contagem anônima de visitas (Vercel Web Analytics)
+
+O pixel depende do aceite, então a maioria das visitas não aparece na Meta. Para ter o número real, a página
+também usa o Vercel Web Analytics, que **não usa cookies nem guarda dados pessoais** (contagem agregada),
+por isso roda para todos, sem depender do aviso.
+
+- **Ativar uma vez**: Vercel → projeto → **Analytics** → **Enable**. Depois, faça um novo deploy (o merge já faz).
+- O funil aparece no painel **Pages** como páginas:
+  - `/` → visitas na página
+  - `/funil/viu-oferta` → chegou até o card de preço
+  - `/funil/clicou-comprar` → clicou para ir ao checkout
+  Cada etapa conta no máximo uma vez por visita.
+- No plano Hobby (grátis): 50 mil eventos/mês e histórico de 1 mês. Eventos personalizados são só do Pro,
+  por isso o funil usa essas "páginas virtuais".
+- Bloqueadores de anúncio podem esconder uma parte pequena das visitas.
+- Vendas: confira na Hotmart.
+
 ## Subir na Vercel
 
 **Pelo site (sem terminal)**
