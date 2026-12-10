@@ -29,7 +29,8 @@ por isso roda para todos, sem depender do aviso.
 - **Ativar uma vez**: Vercel → projeto → **Analytics** → **Enable**. Depois, faça um novo deploy (o merge já faz).
 - O funil aparece no painel **Pages** como páginas:
   - `/` → visitas na página
-  - `/funil/viu-oferta` → chegou até o card de preço
+  - `/funil/viu-oferta-topo` → viu o bloco curto de preço logo depois do topo
+  - `/funil/viu-oferta` → chegou até o card de preço (fim da página)
   - `/funil/clicou-comprar` → clicou para ir ao checkout
   Cada etapa conta no máximo uma vez por visita.
 - No plano Hobby (grátis): 50 mil eventos/mês e histórico de 1 mês. Eventos personalizados são só do Pro,
