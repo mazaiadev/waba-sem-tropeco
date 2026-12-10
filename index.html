@@ -169,6 +169,14 @@ h2.h-display{font-size:clamp(30px,4.6vw,52px);line-height:1.05}
 .bio p{margin:0}
 
 /* ============ Oferta ============ */
+/* Oferta curta logo depois do topo */
+.quick-offer{background:var(--ink);color:var(--bg);padding:28px 0}
+.quick-offer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px}
+.qo-price{display:flex;flex-direction:column;gap:4px;line-height:1.1}
+.qo-price s{font-size:15px;color:#5a5652}
+.qo-price b{font-family:var(--font-display);font-size:40px}
+.qo-note{margin:0;font-size:15px;color:#5a5652;flex:1 1 220px}
+@media (max-width:600px){.quick-offer .btn{width:100%;align-self:stretch}}
 .offer{background:var(--ink);color:var(--bg)}
 .offer .wrap{display:grid;grid-template-columns:1.4fr 1fr;gap:48px;align-items:center}
 .offer .eyebrow{color:#5a5652}
@@ -302,6 +310,15 @@ h2.h-display{font-size:clamp(30px,4.6vw,52px);line-height:1.05}
       <div class="bubble"><span>Serviço</span><p>Escolha uma opção: 1 Comprar · 2 Pedido · 3 Suporte</p></div>
       <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
+  </div>
+</section>
+
+<!-- ============ OFERTA CURTA ============ -->
+<section class="quick-offer" id="oferta-topo" aria-label="Preço">
+  <div class="wrap">
+    <p class="qo-price"><s>de R$ 97,90</s><b>R$ 48,50</b></p>
+    <p class="qo-note">Acesso ao curso completo, pagamento seguro pela Hotmart e garantia de 7 dias.</p>
+    <a class="btn js-checkout" href="#oferta">Quero o curso</a>
   </div>
 </section>
 
@@ -634,6 +651,9 @@ const PRICE = 48.50; // usado nos eventos do pixel
   let offerSeen = false, vcSent = false;
   function trackViewContent(){ if (vcSent || !pixelOn) return; vcSent = true; track('ViewContent', product); }
   new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { offerSeen = true; funnel('viu-oferta'); trackViewContent(); obs.disconnect(); } }, { threshold: 0.3 }).observe(offer);
+
+  // Funil: viu a oferta curta do topo
+  new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { funnel('viu-oferta-topo'); obs.disconnect(); } }, { threshold: 0.5 }).observe(document.getElementById('oferta-topo'));
 
   // InitiateCheckout: clique nos botões que levam ao checkout
   document.querySelectorAll('.js-checkout').forEach(a => a.addEventListener('click', () => { funnel('clicou-comprar'); track('InitiateCheckout', product); }));
