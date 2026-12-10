@@ -16,7 +16,7 @@ Site estático (HTML, CSS e JS puros, sem build). Pronto para a Vercel.
 
 - ID configurado em `META_PIXEL_ID` (fim do `index.html`): `1678128283785443`.
 - O pixel só carrega depois que a pessoa clica em **Aceitar** no aviso de cookies (LGPD). A escolha fica salva no navegador.
-- Eventos: `PageView` (ao aceitar), `ViewContent` (quando a oferta aparece na tela) e `InitiateCheckout` (clique nos botões de compra), com valor de R$ 97,90 em BRL.
+- Eventos: `PageView` (ao aceitar), `ViewContent` (quando a oferta aparece na tela) e `InitiateCheckout` (clique nos botões de compra), com valor de R$ 48,50 em BRL.
 - A **compra** (`Purchase`) é registrada pela Hotmart: configure o mesmo ID nas configurações de pixel do produto na Hotmart.
 - Para testar: Gerenciador de Eventos → Testar eventos → abra o site, aceite os cookies e clique em "Quero o curso".
 
